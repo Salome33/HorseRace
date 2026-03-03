@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Carrera de Caballos (Baraja Española)</title>
+</head>
+<body>
+<h1>Carrera de Caballos (Baraja Española)</h1>
+
+<label>Jugadores (2 a 4):</label>
+<input id="players" type="number" min="2" max="4" value="4" />
+<button onclick="newRace()">Nueva carrera</button>
+
+<button onclick="call('/api/step')">Sacar carta (1 turno)</button>
+<button onclick="call('/api/run')">Correr hasta el final</button>
+
+<h2>Estado</h2>
+<pre id="out"></pre>
+
+<script>
+    async function newRace() {
+        const players = parseInt(document.getElementById('players').value, 10);
+        const res = await fetch('/api/new', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ players })
+        });
+        const data = await res.json();
+        document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function call(path) {
+        const res = await fetch(path, { method: 'POST' });
+        const data = await res.json();
+        document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+    }
+
+    fetch('/api/state').then(r=>r.json()).then(d=>{
+        document.getElementById('out').textContent = JSON.stringify(d, null, 2);
+    });
+</script>
+</body>
+</html>
